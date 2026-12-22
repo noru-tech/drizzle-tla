@@ -40,6 +40,9 @@ model of it. It needs no account and no database, and its own code makes no netw
 - **Dependencies.** `tla-ts` is the only runtime dependency, pinned to an exact version.
   `drizzle-orm` is a peer dependency. Every GitHub Action is pinned to a commit SHA, and
   Dependabot keeps both current.
+- **Releases** are built by GitHub Actions from a tagged commit on `main`, with checksums and an
+  artifact attestation. Verify a download with
+  `gh attestation verify drizzle-tla-<version>.tgz --repo noru-tech/drizzle-tla`.
 
 ### A wrong pass
 

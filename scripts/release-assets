@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Builds what a release holds. Usage: scripts/release-assets v0.1.0 <new directory>
+set -euo pipefail
+
+tag=$1
+directory=$2
+version=$(node -p 'require("./package.json").version')
+if [ "$tag" != "v$version" ]; then
+  echo "The tag is $tag, but package.json says $version" >&2
+  exit 1
+fi
+mkdir "$directory"
+
+# The changelog section of this version becomes the release notes.
+awk -v heading="## $version " 'index($0, "## ") == 1 { found = index($0, heading) == 1; next } found' CHANGELOG.md \
+  > "$directory/notes.md"
+if ! grep -q '[^[:space:]]' "$directory/notes.md"; then
+  echo "CHANGELOG.md has no section for $version" >&2
+  exit 1
+fi
+
+npm pack --pack-destination "$directory" > /dev/null
+npm sbom --omit dev --omit peer --sbom-format cyclonedx > "$directory/drizzle-tla-$version.cdx.json"
+cd "$directory"
+sha256sum -- *.tgz *.cdx.json > sha256.sum

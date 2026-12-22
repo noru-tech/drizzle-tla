@@ -64,3 +64,14 @@ Then break your change on purpose and confirm that the comparison notices.
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`) and
 keep one logical change in a pull request.
+
+## Releasing
+
+1. **Bump.** In a pull request, set the version in `package.json` and `package-lock.json`, and move
+   the `## Unreleased` entries in `CHANGELOG.md` to a `## X.Y.Z — YYYY-MM-DD` section.
+2. **Tag.** After the merge, tag that commit on `main`: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+The `release` workflow tests the tag and creates the GitHub release: the package, a CycloneDX SBOM,
+`sha256.sum` and an attestation. It stops if the tag, `package.json` and the changelog disagree.
+Never move a released tag; ship a new version. `scripts/release-assets vX.Y.Z <directory>` builds
+the same files locally.

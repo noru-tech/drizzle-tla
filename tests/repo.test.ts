@@ -5,7 +5,11 @@ import { dirname, join } from "node:path";
 import { it } from "node:test";
 
 const read = (path: string) => readFileSync(path, "utf8");
-const manifest = JSON.parse(read("package.json")) as { dependencies: Record<string, string>; files: string[] };
+const manifest = JSON.parse(read("package.json")) as {
+  version: string;
+  dependencies: Record<string, string>;
+  files: string[];
+};
 const workflows = globSync(".github/workflows/*.yml");
 
 it("pins every action to a commit", () => {
@@ -40,4 +44,8 @@ it("links only to files that exist", () => {
       assert.ok(existsSync(join(dirname(path), target)), `${path}: ${target}`);
     }
   }
+});
+
+it("describes this version in the changelog", () => {
+  assert.match(read("CHANGELOG.md"), new RegExp(`^## ${manifest.version.replaceAll(".", "\\.")} — \\d{4}-\\d\\d-\\d\\d$`, "m"));
 });

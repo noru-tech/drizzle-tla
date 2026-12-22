@@ -5,6 +5,8 @@ All notable changes to this project are documented here. This project adheres to
 
 ## Unreleased
 
+## 0.1.0 — 2026-12-22
+
 First version. Not on npm yet.
 
 - `drizzle-tla check <directory>` runs exported async functions against a model of Postgres at
