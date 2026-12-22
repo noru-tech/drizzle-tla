@@ -1,0 +1,27 @@
+name: Feature request
+description: Support for more SQL, or a change to the tool
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Read KNOWN-LIMITATIONS.md and the ground rules in CONTRIBUTING.md first. This issue is
+        public: use an invented schema.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What can you not check today? Show the Drizzle code.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: How would it be tested?
+      description: For new SQL, which schedules should be compared with Postgres?

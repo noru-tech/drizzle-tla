@@ -1,14 +1,21 @@
-name: CI
+name: ci
+
 on:
   push:
+    branches: [main]
   pull_request:
-  schedule:
-    - cron: "17 3 * * *"
+  workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
-    if: github.event_name != 'schedule'
+    name: test (node ${{ matrix.node }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -16,14 +23,19 @@ jobs:
       matrix:
         node: [24, 26]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: "${{ matrix.node }}", cache: npm }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+
+  # Runs the same schedules on the model and on a real Postgres.
   conformance:
-    if: github.event_name != 'schedule'
+    name: conformance (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -33,30 +45,20 @@ jobs:
     services:
       postgres:
         image: postgres:16
-        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 2s --health-retries 15
-    env: { PGHOST: 127.0.0.1, PGPORT: "5432", PGUSER: postgres }
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 26, cache: npm }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
       - run: npm ci
       - run: npm run conformance -- ${{ matrix.part }}
-  # Shows early when a new release breaks the driver. A failure here does not block anything.
-  newest:
-    if: github.event_name == 'schedule'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        package: ["drizzle-orm@rc", "tla-ts@latest"]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 26, cache: npm }
-      - run: npm ci
-      - run: npm install --no-save --force ${{ matrix.package }}
-      - run: npm run typecheck
-      - run: npm test

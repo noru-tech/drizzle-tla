@@ -1,0 +1,59 @@
+name: Bug report
+description: A missed race, a false race, a wrong trace, or a crash
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        This repository and its issues are public. Never paste a credential, or a schema or trace
+        from a private codebase. Reproduce with a small invented schema.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong?
+      options:
+        - a check passes but the code has a race
+        - a check reports a race that Postgres does not allow
+        - the trace is wrong or unclear
+        - the check stops with status 2 on SQL that should be supported
+        - crash or other
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: drizzle-tla (version or commit), drizzle-orm and Node.
+      placeholder: drizzle-tla 0.1.0, drizzle-orm 1.0.0-rc.6, Node 26.15.1
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: The schema, the seed, the checked function and the command.
+      render: typescript
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Output
+      description: What the command printed, and its exit status.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: For a missed or a false race, the order of statements in Postgres that shows it.
+    validations:
+      required: true
+  - type: checkboxes
+    id: hygiene
+    attributes:
+      label: Public-repository check
+      options:
+        - label: This issue contains no credential, customer data, or code from a private repository.
+          required: true

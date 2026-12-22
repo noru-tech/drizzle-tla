@@ -1,9 +1,15 @@
 # drizzle-tla
 
+[![ci](https://github.com/noru-tech/drizzle-tla/actions/workflows/ci.yml/badge.svg)](https://github.com/noru-tech/drizzle-tla/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Finds race conditions in Drizzle ORM code. It runs your real functions against an in-memory model of Postgres, and
 [tla-ts](https://github.com/aidenybai/tla-ts) tries every order that their SQL statements can take.
 
-This is an experiment (0.1). It covers Postgres at `read committed`, Drizzle's default there, and a small part of SQL.
+**Status: early.** It covers Postgres at `read committed`, its default isolation level, and a small part of SQL.
+
+> **A pass is a bounded search, not a proof.** It covers two calls of each function at once, with the values and rows
+> you chose. See [Known limitations](KNOWN-LIMITATIONS.md).
 
 ```
 $ drizzle-tla check checks/broken --replace src/db.ts=model/db.ts
@@ -25,9 +31,15 @@ RACE: the calls ran at once, and no order of running them one at a time gives th
           -> B returns true
 ```
 
-## Use
+## Install
 
-It needs Node 24 or later and `drizzle-orm` 1.0.0-rc.6.
+It needs Node 24 or later and `drizzle-orm` 1.0.0-rc.6 or later. It is not on npm yet, so install it from GitHub:
+
+```bash
+npm install github:noru-tech/drizzle-tla
+```
+
+## Use
 
 1. Write a model of your `db` module. It exports the same names, and seeds a few rows.
 
@@ -66,19 +78,6 @@ time. An error that a call throws only under concurrency, such as a unique viola
 **Invariants.** An exported function without parameters that returns a boolean must be true in every state.
 `db.committed(table)` gives it the committed rows. [examples/write-skew](examples/write-skew) has one.
 
-## What a pass does not prove
-
-- It covers at most **two calls of each function at once**, the parameter values you listed, and the rows you seeded.
-- It covers what the model covers. The clock stands still at 2000-01-01, serial ids have no gaps, rows are read in
-  primary key order, and waiting transactions get a lock in the order they asked. Code that depends on any of these is
-  not tested for it.
-- A statement runs in one piece between its lock waits. In Postgres, `on conflict (email)` can still fail on *another*
-  unique index of the same row when two inserts overlap. The model does not show that failure.
-- It says nothing about lost connections, timeouts, retries, or other services.
-
-A deadlock is reported once, against the call that closed the cycle. Traces show Drizzle's message, "Failed query", and
-not Postgres's reason, which is in `error.cause`.
-
 ## What is supported
 
 - `select` from one table with `where`, `order by`, `limit`, `offset`, `count(*)`, and `for update` / `no key update` /
@@ -102,11 +101,20 @@ creates** databases named `drizzle_tla_1` to `drizzle_tla_8`.
 
 tla-ts's support for checking a directory of async functions is not documented and may change, so its version is pinned.
 
-## Development
+## Known limitations
 
-```
-npm ci
-npm run typecheck
-npm test
-npm run conformance -- 1/2   # one half, to run on two machines
-```
+[KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md) lists what a pass does not prove, where the model differs from Postgres,
+and what is not supported.
+
+## Contributing and security
+
+Bug reports and fixes are welcome, above all a schedule where the model and Postgres disagree: see
+[CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Changes are listed in
+[CHANGELOG.md](CHANGELOG.md). Report a vulnerability privately as [SECURITY.md](SECURITY.md) describes; it also holds
+the threat model.
+
+## License
+
+[MIT](LICENSE). It is standalone and needs no Noru account.
+
+Maintained by [Noru](https://noru.tech), a continuous compliance platform.

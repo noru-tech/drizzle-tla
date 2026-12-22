@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+title: "drizzle-tla: find race conditions in Drizzle ORM code by model checking"
+message: "If you use drizzle-tla, please cite it as below."
+type: software
+authors:
+  - name: Noru
+    website: https://noru.tech
+repository-code: "https://github.com/noru-tech/drizzle-tla"
+license: MIT
+keywords:
+  - model checking
+  - race conditions
+  - TLA+
+  - Drizzle ORM
+  - PostgreSQL

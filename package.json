@@ -33,12 +33,19 @@
     "typecheck": "npm run build && tsc -p tests && tsc -p examples && tsc -p tests/fixtures",
     "test": "npm run build && node --test 'tests/*.test.ts'",
     "conformance": "node tests/conformance/compare.ts",
-    "prepack": "npm run build"
+    "prepare": "npm run build"
   },
   "dependencies": {
     "tla-ts": "0.0.24"
   },
   "peerDependencies": {
     "drizzle-orm": ">=1.0.0-rc.6 <2"
-  }
+  },
+  "author": "Noru (https://noru.tech)",
+  "homepage": "https://github.com/noru-tech/drizzle-tla#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/noru-tech/drizzle-tla.git"
+  },
+  "bugs": "https://github.com/noru-tech/drizzle-tla/issues"
 }

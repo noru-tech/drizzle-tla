@@ -1,0 +1,5 @@
+# Review ownership. The engine decides what passes, and the workflows run with repository credentials.
+*               @bipthelin
+/src/engine/    @bipthelin
+/.github/       @bipthelin
+/SECURITY.md    @bipthelin

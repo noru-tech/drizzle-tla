@@ -1,0 +1,16 @@
+# drizzle-tla
+
+> Finds race conditions in Drizzle ORM code. Runs real TypeScript functions against an in-memory
+> model of Postgres at read committed, while tla-ts tries every order their SQL statements can take.
+> Command line tool `drizzle-tla`.
+
+Rules: at most two calls of each function at once; unsupported SQL stops the check and never passes;
+a pass is a bounded search, not a proof. Exit codes: 0 no race found, 1 a race or a broken
+invariant, 2 not checked.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/noru-tech/drizzle-tla/main/README.md)
+- [Known limitations](https://raw.githubusercontent.com/noru-tech/drizzle-tla/main/KNOWN-LIMITATIONS.md)
+- [Contributing](https://raw.githubusercontent.com/noru-tech/drizzle-tla/main/CONTRIBUTING.md)
+- [Security](https://raw.githubusercontent.com/noru-tech/drizzle-tla/main/SECURITY.md)
