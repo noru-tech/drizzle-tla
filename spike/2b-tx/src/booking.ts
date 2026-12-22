@@ -1,0 +1,10 @@
+import { eq } from "drizzle-orm";
+import { db } from "../../stub.ts";
+import { seats } from "../../schema.ts";
+export const book = async (id: 1) =>
+  db.transaction(async (tx) => {
+    const [row] = await tx.select({ left: seats.left }).from(seats).where(eq(seats.id, id));
+    if (row.left < 1) return false;
+    await tx.update(seats).set({ left: row.left - 1 }).where(eq(seats.id, id));
+    return true;
+  });
