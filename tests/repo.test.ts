@@ -39,7 +39,7 @@ it("makes no network request of its own", () => {
 });
 
 it("links only to files that exist", () => {
-  for (const path of globSync("*.md")) {
+  for (const path of ["*.md", "docs/*.md"].flatMap((pattern) => globSync(pattern))) {
     for (const [, target] of read(path).matchAll(/\]\((?!https?:|#|mailto:)([^)#\s]+)/g)) {
       assert.ok(existsSync(join(dirname(path), target)), `${path}: ${target}`);
     }

@@ -19,6 +19,8 @@ a problem with a small invented schema.
   must not be skipped, approximated, or thrown as an error that the checked code could catch.
 - **Postgres decides.** When the model and Postgres disagree, the model is wrong. A change to
   locking, constraints or visibility comes with a program in `tests/conformance/programs.ts`.
+- **Test policy.** New behavior comes with a test in the same pull request, and a fixed bug with one
+  that fails without the fix.
 - **Every claim gets a test.** If you state a guarantee in the README or a pull request, add the
   check that asserts it.
 - **No state left behind.** tla-ts compares whole program states, so a cache, a counter or a
@@ -35,8 +37,9 @@ a problem with a small invented schema.
 | `src/engine/` | The model of Postgres: SQL parser, evaluation, locks and constraints, schema |
 | `src/cli.ts`, `src/report.ts`, `src/replace.ts` | The command line tool and its traces |
 | `examples/` | A broken and a fixed version of three races |
-| `tests/` | Unit tests, and end-to-end checks of the examples and `tests/fixtures/` |
+| `tests/` | Unit tests, fuzz tests, and end-to-end checks of the examples and `tests/fixtures/` |
 | `tests/conformance/` | The comparison with a real Postgres |
+| `docs/` | Exit codes, the OpenSSF self-assessment, images |
 | `spike/` | The first feasibility experiments, kept for reference |
 
 ## Verification
@@ -49,6 +52,8 @@ npm run typecheck
 npm test                 # takes a few minutes
 git diff --check
 ```
+
+For a change to the SQL parser, fuzz it for longer: `FUZZ_RUNS=1000000 node --test tests/fuzz.test.ts`.
 
 For a change in `src/engine/`, also run the comparison. It **drops and creates** databases named
 `drizzle_tla_1` to `drizzle_tla_8`, so use a Postgres that you can throw away:

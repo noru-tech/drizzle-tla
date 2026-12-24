@@ -5,7 +5,7 @@ All notable changes to this project are documented here. This project adheres to
 
 ## Unreleased
 
-## 0.1.0 — 2026-12-22
+## 0.1.0 — 2026-12-24
 
 First version. Not on npm yet.
 
@@ -14,5 +14,5 @@ First version. Not on npm yet.
   invariants with the SQL steps that lead to them.
 - `--replace` loads a model of the app's `db` module in its place, without changing the app.
 - Unsupported SQL, isolation levels and column types, and skipped functions, exit with status 2.
-- The model is compared with Postgres 16 in CI.
+- The model is compared with Postgres 16 in CI, and its SQL parser is fuzzed.
 - Installing from GitHub builds the package.

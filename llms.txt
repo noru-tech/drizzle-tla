@@ -14,3 +14,5 @@ invariant, 2 not checked.
 - [Known limitations](https://raw.githubusercontent.com/noru-tech/drizzle-tla/main/KNOWN-LIMITATIONS.md)
 - [Contributing](https://raw.githubusercontent.com/noru-tech/drizzle-tla/main/CONTRIBUTING.md)
 - [Security](https://raw.githubusercontent.com/noru-tech/drizzle-tla/main/SECURITY.md)
+- [Exit codes](https://raw.githubusercontent.com/noru-tech/drizzle-tla/main/docs/exit-codes.md)
+- [Roadmap](https://raw.githubusercontent.com/noru-tech/drizzle-tla/main/ROADMAP.md)

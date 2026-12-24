@@ -1,15 +1,30 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/drizzle-tla-logo-dark.png">
+    <img src="./docs/assets/drizzle-tla-logo.png" alt="drizzle-tla logo" width="480">
+  </picture>
+</p>
+
 # drizzle-tla
 
-[![ci](https://github.com/noru-tech/drizzle-tla/actions/workflows/ci.yml/badge.svg)](https://github.com/noru-tech/drizzle-tla/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-
-Finds race conditions in Drizzle ORM code. It runs your real functions against an in-memory model of Postgres, and
+Finds race conditions in Drizzle ORM code. It runs your real functions against an in-memory model of Postgres, while
 [tla-ts](https://github.com/aidenybai/tla-ts) tries every order that their SQL statements can take.
+
+> **Can two requests book the last seat?**
+>
+> Tests run one order of events, and load tests run the likely ones. `drizzle-tla` runs all of them for two calls at
+> once, and prints the exact statements that sell the seat twice. No database, no annotations in your code.
+
+[![ci](https://github.com/noru-tech/drizzle-tla/actions/workflows/ci.yml/badge.svg)](https://github.com/noru-tech/drizzle-tla/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/noru-tech/drizzle-tla/badge)](https://scorecard.dev/viewer/?uri=github.com/noru-tech/drizzle-tla)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Status: early.** It covers Postgres at `read committed`, its default isolation level, and a small part of SQL.
 
 > **A pass is a bounded search, not a proof.** It covers two calls of each function at once, with the values and rows
 > you chose. See [Known limitations](KNOWN-LIMITATIONS.md).
+
+## What a result looks like
 
 ```
 $ drizzle-tla check checks/broken --replace src/db.ts=model/db.ts
@@ -66,11 +81,8 @@ npm install github:noru-tech/drizzle-tla
 
 3. Run `drizzle-tla check checks --replace src/db.ts=model/db.ts`.
 
-| Exit status | Meaning |
-| --- | --- |
-| 0 | No race found |
-| 1 | A race or a broken invariant, with a trace |
-| 2 | The check could not cover the code: unsupported SQL, a skipped function, or an error in tla-ts |
+It exits with `0` when it found no race, `1` for a race or a broken invariant, and `2` when it could not check the code.
+In CI, fail on both 1 and 2. See [Exit codes](docs/exit-codes.md).
 
 **Races.** Without any setup, a check fails when the results and final rows match no order of running the calls one at a
 time. An error that a call throws only under concurrency, such as a unique violation or a deadlock, counts too.
@@ -105,6 +117,18 @@ tla-ts's support for checking a directory of async functions is not documented a
 
 [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md) lists what a pass does not prove, where the model differs from Postgres,
 and what is not supported.
+
+[ROADMAP.md](ROADMAP.md) says what comes next.
+
+## Trust
+
+- **Compared with Postgres.** CI runs thousands of schedules on the model and on Postgres 16, and fails on a difference.
+- **Fuzzed.** Tests feed changed SQL to the parser and fail if it skips a word that it does not understand.
+- **Few dependencies.** `tla-ts` is the only runtime dependency, pinned to an exact version. No account and no telemetry.
+- **Pinned and scored.** Every GitHub Action is pinned to a commit SHA and kept current by Dependabot. The repository's
+  supply-chain posture is measured by
+  [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/noru-tech/drizzle-tla).
+- **Built in CI, from a tag.** The release workflow attaches checksums, an SBOM and an artifact attestation.
 
 ## Contributing and security
 
