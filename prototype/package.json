@@ -1,0 +1,11 @@
+{
+  "name": "drizzle-tla-prototype",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "embedded-postgres": "18.7.0-beta.19",
+    "esbuild": "0.28.2",
+    "pg": "8.23.1"
+  }
+}
