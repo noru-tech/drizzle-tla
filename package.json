@@ -9,7 +9,7 @@
     "@types/pg": "8.23.1",
     "drizzle-orm": "1.0.0-rc.6",
     "pg": "8.23.1",
-    "typescript": "5.9.3"
+    "typescript": "7.1.2"
   },
   "description": "Find race conditions in Drizzle ORM code by model checking it with tla-ts",
   "bin": {
