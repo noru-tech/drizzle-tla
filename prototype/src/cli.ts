@@ -1,5 +1,5 @@
 // node src/cli.ts <check file> [--replace file=other]... [--stub module]... [--env NAME] [--calls 2] [--workers 1] [--max-runs 20000]
-import { fork } from "node:child_process";
+import { type ChildProcess, fork } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -43,9 +43,26 @@ const startedAt = performance.now();
 let server: Awaited<ReturnType<typeof startServer>> | undefined;
 let admin: pg.Client | undefined;
 const databases: string[] = [];
+const children: ChildProcess[] = [];
 let status = 2;
+let isStopping = false;
+/** Ends everything this command started. Runs once, whether the checks end or a signal does. */
+const cleanUp = async () => {
+  if (isStopping) return;
+  isStopping = true;
+  for (const child of children) child.kill("SIGKILL");
+  // A server of our own goes away with its databases.
+  if (server === undefined) for (const name of databases) await admin?.query(`drop database if exists ${name} with (force)`);
+  await server?.stop();
+  rmSync(folder, { recursive: true, force: true });
+};
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
-  process.once(signal, () => void Promise.resolve(server?.stop()).then(() => (rmSync(folder, { recursive: true, force: true }), process.exit(2))));
+  process.on(signal, () => {
+    // What the checks still do fails once the server is gone, and says nothing.
+    process.on("uncaughtException", () => {});
+    process.on("unhandledRejection", () => {});
+    void cleanUp().finally(() => process.exit(2));
+  });
 }
 try {
   await build({
@@ -109,6 +126,7 @@ try {
       const job: Job = {
         url: url.href, bundle, pg: findPg(), concurrency: Number(values.calls), maxRuns: Number(values["max-runs"]), only: values.only, mode: values.mode as Job["mode"], shard, shards, source: readFileSync(file, "utf8"),
       };
+      children.push(child);
       child.send(job);
       let isDone = false;
       child.on("message", (message: Report | { done: true }) => ("done" in message ? (isDone = true) : show(message)));
@@ -121,9 +139,9 @@ try {
   status = reports.some((r) => r.verdict === "race" || r.verdict === "invariant") ? 1 : reports.length > 0 && reports.every((r) => r.verdict === "pass") ? 0 : 2;
   console.log(`\nSearch ${Math.round(performance.now() - started)} ms, everything ${Math.round(performance.now() - startedAt)} ms.`);
 } finally {
-  for (const name of databases) await admin?.query(`drop database if exists ${name} with (force)`);
+  if (isStopping) await new Promise(() => {});
+  if (server === undefined) await cleanUp();
   await admin?.end();
-  await server?.stop();
-  rmSync(folder, { recursive: true, force: true });
+  await cleanUp();
 }
 process.exitCode = status;
